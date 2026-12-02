@@ -1,0 +1,112 @@
+name: Browser E2E (opt-in)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite_settings_confirmed:
+        description: 'Dedicated suite: parallel disabled, retries zero, no other active run'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espocrm-testrigor-${{ vars.TESTRIGOR_SUITE_ID || 'unconfigured' }}
+  cancel-in-progress: false
+
+jobs:
+  configuration:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+      with:
+        persist-credentials: false
+    - name: Check opt-in configuration
+      id: gate
+      env:
+        ESPOCRM_E2E_ENABLED: ${{ vars.ESPOCRM_E2E_ENABLED }}
+        TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+        SUITE_SETTINGS_CONFIRMED: ${{ inputs.suite_settings_confirmed }}
+      run: python3 tests/E2E/scripts/ci.py gate
+
+  browser:
+    needs: configuration
+    if: needs.configuration.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      ESPOCRM_E2E_HTTP_PORT: '8098'
+      TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+      SOURCE_SHA: ${{ github.sha }}
+      TR_BRANCH: ${{ github.ref_name }}
+      TR_COMMIT: ${{ github.sha }}
+    steps:
+    - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+      with:
+        persist-credentials: false
+    - name: Set private temporary paths
+      id: paths
+      run: |
+        echo "ESPOCRM_E2E_STATE_DIR=$RUNNER_TEMP/espocrm-e2e-private" >> "$GITHUB_ENV"
+        echo "ESPOCRM_E2E_ARTIFACTS_DIR=$RUNNER_TEMP/espocrm-e2e-results" >> "$GITHUB_ENV"
+    - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+      with:
+        node-version: '22.15.0'
+        package-manager-cache: false
+    - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+      with:
+        python-version: '3.13'
+    - name: Install pinned browser runner
+      timeout-minutes: 5
+      run: |
+        python -m pip install -r tests/E2E/requirements.txt
+        npm install --global @testrigor/testrigor-cli@3.0.0
+        testrigor --version
+        python -m unittest discover -s tests/E2E/scripts -p test_ci.py -v
+    - name: Build checked-out source and verify readiness
+      timeout-minutes: 20
+      run: bash tests/E2E/scripts/install-espocrm.sh up
+    - name: Mask generated application credentials
+      if: always() && steps.paths.outcome == 'success'
+      run: python tests/E2E/scripts/ci.py mask
+    - name: Run all fifteen browser cases
+      timeout-minutes: 30
+      env:
+        TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+      run: |
+        python tests/E2E/scripts/run.py \
+          --suite "$TESTRIGOR_SUITE_ID" \
+          --state-dir "$ESPOCRM_E2E_STATE_DIR" \
+          --artifacts-dir "$ESPOCRM_E2E_ARTIFACTS_DIR" \
+          --scope all
+    - name: Collect filtered evidence
+      if: always() && steps.paths.outcome == 'success'
+      timeout-minutes: 3
+      env:
+        TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+        COLLECT_CONTAINER_LOGS: ${{ job.status != 'success' }}
+      run: python tests/E2E/scripts/ci.py collect
+    - name: Remove ephemeral application and volumes
+      if: always() && steps.paths.outcome == 'success'
+      timeout-minutes: 3
+      run: |
+        if [[ -f "$ESPOCRM_E2E_STATE_DIR/environment.env" ]]; then
+          docker compose --project-name espocrm-testrigor-local \
+            --env-file "$ESPOCRM_E2E_STATE_DIR/environment.env" \
+            -f tests/E2E/docker/compose.yaml down --volumes --timeout 20
+        fi
+    - name: Upload filtered results
+      if: always()
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: espocrm-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/espocrm-e2e-results/publish/
+        if-no-files-found: warn
+        retention-days: 7

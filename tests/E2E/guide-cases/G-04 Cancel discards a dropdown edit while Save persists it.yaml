@@ -1,0 +1,22 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  click stored value "enumAccount"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Type field" using AI
+  click "the Partner option in the open Type dropdown" using AI
+  click "Cancel"
+  reload
+  check that page contains "Customer" below "Type"
+  check that page does not contain "Partner"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Type field" using AI
+  click "the Partner option in the open Type dropdown" using AI
+  click "Save"
+  reload
+  check that page contains "Partner" below "Type"
+  check that page contains "Consulting" below "Industry"
+labels:
+  - espocrm-e2e
+  - espocrm-guide
+  - espocrm-g04

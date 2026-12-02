@@ -1,0 +1,27 @@
+customSteps: |
+  espo-sign-in
+  click "Tasks"
+  click stored value "taskName"
+  check that page does not contain "Date Completed"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Status field" using AI
+  click "the Completed option in the open Status dropdown" using AI
+  click "Save"
+  reload
+  check that page contains "Completed"
+  check that page contains "Date Completed"
+  check that page contains "Today" below "Date Completed"
+  check that page contains stored value from "taskAccount"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Status field" using AI
+  click "the Started option in the open Status dropdown" using AI
+  click "Save"
+  reload
+  check that page contains "Started"
+  check that page does not contain "Date Completed"
+  check that page contains stored value from "taskAccount"
+  check that page contains "High"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc05

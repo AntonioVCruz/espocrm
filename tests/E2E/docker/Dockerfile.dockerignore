@@ -1,0 +1,15 @@
+.git
+.idea
+.vscode
+node_modules
+vendor
+build
+data/config*.php
+data/state.php
+data/cache
+data/logs
+data/upload
+data/tmp
+install/config.php
+**/.env
+**/*token*.txt

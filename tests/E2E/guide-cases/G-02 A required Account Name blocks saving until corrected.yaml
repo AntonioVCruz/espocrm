@@ -1,0 +1,20 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  click "Create Account"
+  enter "Required-name validation probe" into "Description"
+  click "Save"
+  check that page contains "Name is required"
+  check that page contains button "Save"
+  generate from regex "[a-z0-9]{20}" and save as "guideSuffix"
+  save string with parameters "${runPrefix}Guide${guideSuffix}" as "guideAccount"
+  enter stored value "guideAccount" into "Name"
+  click "Save"
+  check that page contains stored value from "guideAccount"
+  check that page contains "Required-name validation probe"
+  espo-remove-current-record
+  check that page contains "Create Account"
+labels:
+  - espocrm-e2e
+  - espocrm-guide
+  - espocrm-g02
