@@ -1,0 +1,25 @@
+customSteps: |
+  espo-sign-in
+  click "Contacts"
+  click stored value "contactName"
+  check that page contains stored value from "contactAccountA"
+  espo-edit-current-record
+  click "the X at the far right of the selected Account entry in the Accounts field" using AI
+  enter stored value "contactAccountB" into "Accounts"
+  check that page contains text stored value "contactAccountB" below input "Accounts"
+  type enter
+  check that page contains stored value from "contactAccountB"
+  click "Save"
+  reload
+  check that page contains stored value from "contactName"
+  check that page contains stored value from "contactEmail"
+  check that page contains stored value from "contactAccountB"
+  click stored value "contactAccountB"
+  check that page contains button "Edit"
+  check that page contains stored value from "contactAccountB"
+  click "Account"
+  check that page contains stored value from "contactName"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc02

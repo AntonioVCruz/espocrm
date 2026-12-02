@@ -1,0 +1,24 @@
+customSteps: |
+  enter stored value "restrictedUsername" into "Username"
+  enter stored value "restrictedPassword" into "Password"
+  click "Log in"
+  click "Accounts"
+  click stored value "otherAccount"
+  check that page contains "Forbidden control unchanged"
+  check that page does not contain button "Edit"
+  click "Accounts"
+  click stored value "ownedAccount"
+  check that page contains button "Edit"
+  espo-edit-current-record
+  enter "Allowed edited by owner" into "Description"
+  click "Save"
+  reload
+  check that page contains "Allowed edited by owner"
+  click "Accounts"
+  click stored value "otherAccount"
+  check that page contains "Forbidden control unchanged"
+  check that page does not contain button "Edit"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc09

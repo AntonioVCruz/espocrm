@@ -1,0 +1,39 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  check that page contains "Create Account"
+  click "Create Account"
+  generate from regex "[a-z0-9]{20}" and save as "accountSuffix"
+  save string with parameters "${runPrefix}Account${accountSuffix}" as "accountName"
+  enter stored value "accountName" into "Name"
+  enter "https://example.invalid" into "Website"
+  enter "Original account description" into "Description"
+  click "Save"
+  check that page contains stored value from "accountName"
+  check that page contains "example.invalid"
+  check that page contains "Original account description"
+  espo-edit-current-record
+  enter "Persisted account description" into "Description"
+  click "Save"
+  check that page contains "Persisted account description"
+  check that page does not contain "Original account description"
+  reload
+  check that page contains "Persisted account description"
+  click "Accounts"
+  click stored value "accountName"
+  check that page contains stored value from "accountName"
+  check that page contains "example.invalid"
+  check that page contains "Persisted account description"
+  click button to the right of "Edit"
+  click "Remove"
+  check that page contains "Are you sure you want to remove the record?"
+  click "Remove"
+  check that page contains "Create Account"
+  enter stored value "accountName" into input to the right of "All"
+  enter enter into input to the right of "All"
+  check that page contains "No Data"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc01
+  - account-lifecycle
