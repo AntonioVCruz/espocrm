@@ -1,0 +1,20 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  save value "Account" as "listSingular"
+  save value from stored value "searchFirst" as "searchTerm"
+  espo-search-list
+  check that page contains link stored value "searchFirst"
+  check that page does not contain link stored value "searchSecond"
+  click "Reset"
+  check that page contains link stored value "searchFirst"
+  check that page contains link stored value "searchSecond"
+  save value from stored value "searchSecond" as "searchTerm"
+  espo-search-list
+  click stored value "searchSecond"
+  check that page contains button "Edit"
+  check that page contains "second.example.invalid"
+labels:
+  - espocrm-e2e
+  - espocrm-guide
+  - espocrm-g03

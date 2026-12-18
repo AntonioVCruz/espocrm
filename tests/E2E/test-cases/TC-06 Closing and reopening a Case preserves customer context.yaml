@@ -1,0 +1,26 @@
+customSteps: |
+  espo-sign-in
+  click "Cases"
+  click stored value "caseName"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Status field" using AI
+  click "the Closed option in the open Status dropdown" using AI
+  click "Save"
+  reload
+  check that page contains "Closed"
+  check that page contains stored value from "caseAccount"
+  check that page contains stored value from "caseContact"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Status field" using AI
+  click "the Assigned option in the open Status dropdown" using AI
+  click "Save"
+  reload
+  check that page contains "Assigned"
+  check that page contains "High"
+  check that page contains "Problem"
+  check that page contains stored value from "caseAccount"
+  check that page contains stored value from "caseContact"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc06

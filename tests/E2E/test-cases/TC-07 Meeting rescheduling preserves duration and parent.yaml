@@ -1,0 +1,20 @@
+customSteps: |
+  espo-sign-in
+  click "Meetings"
+  click stored value "meetingName"
+  espo-edit-current-record
+  enter stored value "meetingNewDate" into "Date Start"
+  type tab
+  click "Save"
+  reload
+  check that page contains stored value from "meetingNewDateDisplay"
+  check that page contains "1h" below "Duration"
+  check that page contains stored value from "meetingAccount"
+  espo-edit-current-record
+  check that input "Date Start" has value stored value "meetingNewDate"
+  check that input "Date End" has value stored value "meetingNewDate"
+  click "Cancel"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc07

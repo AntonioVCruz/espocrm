@@ -1,0 +1,4 @@
+click button to the right of "Edit"
+click "Remove"
+check that page contains "Are you sure you want to remove the record?"
+click "Remove"

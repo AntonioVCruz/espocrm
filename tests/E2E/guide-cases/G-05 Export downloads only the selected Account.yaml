@@ -1,0 +1,22 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  save value "Account" as "listSingular"
+  save value from stored value "exportSearch" as "searchTerm"
+  espo-search-list
+  click checkbox to the left of stored value "exportSelected"
+  click "Actions"
+  click exactly "Export"
+  click "the dropdown arrow at the right edge of the Format field in the Export dialog" using AI
+  click "the CSV option in the open Format dropdown" using AI
+  check that page contains "CSV"
+  click button "Export"
+  check that file "Export_Account.csv" was downloaded
+  check that file was downloaded and save text as "exportText"
+  check that stored value "exportText" itself contains stored value "exportSelected"
+  check that stored value "exportText" itself does not contain stored value "exportControl"
+  check that stored value "exportText" itself contains "selected.example.invalid"
+labels:
+  - espocrm-e2e
+  - espocrm-guide
+  - espocrm-g05

@@ -1,0 +1,2 @@
+click "Edit"
+check that page contains button "Save"

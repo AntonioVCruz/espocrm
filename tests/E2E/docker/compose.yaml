@@ -1,0 +1,52 @@
+services:
+  db:
+    image: mariadb:11.4@sha256:3142de550b6cd60c30636e2b260eb2f923fe10a5675e88dc86a8ea09eacda8c5
+    environment:
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD:?Set DATABASE_ROOT_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    image: espocrm-testrigor-source:${SOURCE_SHA:?Set SOURCE_SHA}
+    build:
+      context: ../../..
+      dockerfile: tests/E2E/docker/Dockerfile
+      args:
+        SOURCE_SHA: ${SOURCE_SHA}
+    ports:
+      - '127.0.0.1:${HTTP_PORT:-8097}:80'
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ESPOCRM_DATABASE_HOST: db
+      ESPOCRM_DATABASE_NAME: espocrm
+      ESPOCRM_DATABASE_USER: espocrm
+      ESPOCRM_DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      ESPOCRM_ADMIN_USERNAME: e2e-admin
+      ESPOCRM_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      ESPOCRM_SITE_URL: http://127.0.0.1:${HTTP_PORT:-8097}
+      ESPOCRM_LANGUAGE: en_US
+      ESPOCRM_TIME_ZONE: UTC
+    volumes:
+      - data:/var/www/html/data
+      - custom:/var/www/html/custom
+      - client-custom:/var/www/html/client/custom
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(bin/command config:get isInstalled)" = true && bin/command app-check >/dev/null 2>&1']
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+volumes:
+  database:
+  data:
+  custom:
+  client-custom:

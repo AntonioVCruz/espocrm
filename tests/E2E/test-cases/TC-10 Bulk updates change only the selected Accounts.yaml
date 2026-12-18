@@ -1,0 +1,30 @@
+customSteps: |
+  espo-sign-in
+  click "Accounts"
+  save value "Account" as "listSingular"
+  save value from stored value "bulkSearch" as "searchTerm"
+  espo-search-list
+  click checkbox to the left of stored value "bulkFirst"
+  click checkbox to the left of stored value "bulkSecond"
+  click "Actions"
+  click "Mass Update"
+  click "Add Field"
+  click "Assigned User"
+  enter stored value "bulkAssignee" into "Assigned User"
+  check that page contains text stored value "bulkAssignee" below input "Assigned User"
+  type enter
+  click "Update"
+  click stored value "bulkFirst"
+  check that page contains stored value from "bulkAssignee"
+  click "Accounts"
+  click stored value "bulkSecond"
+  check that page contains stored value from "bulkAssignee"
+  click "Accounts"
+  click stored value "bulkControl"
+  check that page contains "Customer" below "Type"
+  check that page contains "Unselected control unchanged"
+  check that page does not contain stored value from "bulkAssignee"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc10

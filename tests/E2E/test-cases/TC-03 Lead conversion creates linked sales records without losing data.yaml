@@ -1,0 +1,31 @@
+customSteps: |
+  espo-sign-in
+  click "Leads"
+  click stored value "leadName"
+  click "Convert"
+  click checkbox "Account"
+  click checkbox "Contact"
+  click checkbox "Opportunity"
+  enter stored value "convertedOpportunity" into "Name" below "Opportunity"
+  enter stored value "closeDate" into "Close Date"
+  type tab
+  scroll down until page contains button "Convert"
+  click button "Convert"
+  check that page contains "Converted To"
+  reload
+  check that page contains "Converted"
+  check that page contains stored value from "convertedAccount"
+  check that page contains stored value from "convertedOpportunity"
+  click stored value "convertedOpportunity"
+  check that page contains button "Edit"
+  check that page contains stored value from "convertedAccount"
+  check that page contains "1,500"
+  click "Contacts"
+  click stored value "leadName"
+  check that page contains button "Edit"
+  check that page contains stored value from "leadEmail"
+  check that page contains stored value from "convertedAccount"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc03

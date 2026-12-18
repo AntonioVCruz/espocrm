@@ -1,0 +1,4 @@
+check that page contains string with parameters "Create ${listSingular}"
+check that page contains button "All"
+enter stored value "searchTerm" into input to the right of "All"
+enter enter into input to the right of "All"

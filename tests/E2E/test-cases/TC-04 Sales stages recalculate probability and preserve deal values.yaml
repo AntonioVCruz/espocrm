@@ -1,0 +1,26 @@
+customSteps: |
+  espo-sign-in
+  click "Opportunities"
+  click stored value "opportunityName"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Stage field" using AI
+  click "the Negotiation option in the open Stage dropdown" using AI
+  check that input "Probability, %" has value "80"
+  click "Save"
+  reload
+  check that page contains "Negotiation"
+  check that page contains "80" below "Probability, %"
+  espo-edit-current-record
+  click "the dropdown arrow at the right edge of the Stage field" using AI
+  click "the Closed Won option in the open Stage dropdown" using AI
+  check that input "Probability, %" has value "100"
+  click "Save"
+  reload
+  check that page contains "Closed Won"
+  check that page contains "100" below "Probability, %"
+  check that page contains "2,500"
+  check that page contains stored value from "opportunityAccount"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc04

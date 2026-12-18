@@ -1,0 +1,28 @@
+customSteps: |
+  espo-sign-in
+  click "Leads"
+  save value "Lead" as "listSingular"
+  save value from stored value "mergeSearch" as "searchTerm"
+  espo-search-list
+  click checkbox to the left of stored value "mergeSurvivor"
+  click checkbox to the left of stored value "mergeSource"
+  click "Actions"
+  click "Merge"
+  click radio button to the left of stored value "mergeSurvivor"
+  click button "Merge"
+  check that page contains button "Edit"
+  check that page contains stored value from "mergeSurvivor"
+  check that page contains "Keep survivor data"
+  click "Meetings"
+  check that page contains "Create Meeting"
+  click stored value "mergeMeeting"
+  check that page contains button "Edit"
+  check that page contains link stored value "mergeSurvivor"
+  click "Leads"
+  save value from stored value "mergeSource" as "searchTerm"
+  espo-search-list
+  check that page contains "No Data"
+labels:
+  - espocrm-e2e
+  - espocrm-main
+  - espocrm-tc08
